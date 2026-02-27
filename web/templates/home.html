@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block title %}Shop - VirtualFit{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Try Before You Buy</h1>
+                <p class="hero-subtitle">
+                    Experience the future of fashion with AI-powered virtual try-on. 
+                    Upload any garment and see how it looks on you instantly.
+                </p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('webcam_tryon') }}" class="btn btn-light btn-lg me-3">
+                        <i class="bi bi-camera-video-fill"></i> Live Try-On
+                    </a>
+                    <a href="{{ url_for('static_tryon') }}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-image-fill"></i> Photo Try-On
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-features">
+                    <div class="feature-badge">
+                        <i class="bi bi-camera-video"></i>
+                        <span>Real-time Webcam</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="bi bi-cpu"></i>
+                        <span>AI Powered</span>
+                    </div>
+                    <div class="feature-badge">
+                        <i class="bi bi-lightning"></i>
+                        <span>Instant Results</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Category Filter + Sort -->
+<section class="container-fluid px-4 mt-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+        <div class="category-pills">
+            {% for cat in categories %}
+            <a href="{{ url_for('home', category=cat, sort=sort_by) }}" 
+               class="btn btn-sm {% if current_category == cat %}btn-primary{% else %}btn-outline-secondary{% endif %} me-2 mb-2">
+                {{ cat }}
+            </a>
+            {% endfor %}
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">Sort by:</span>
+            <select class="form-select form-select-sm sort-select" onchange="applySortFilter(this.value)">
+                <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Popular</option>
+                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
+                <option value="discount" {% if sort_by == 'discount' %}selected{% endif %}>Discount</option>
+            </select>
+        </div>
+    </div>
+    
+    {% if search_query %}
+    <div class="mb-3">
+        <span class="text-muted">Results for "<strong>{{ search_query }}</strong>"</span>
+        <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary ms-2">Clear</a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Product Grid -->
+<section class="container-fluid px-4">
+    {% if catalog %}
+    <div class="row g-3">
+        {% for product in catalog %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="text-decoration-none">
+                    <div class="product-image">
+                        <img src="{{ url_for('static', filename=product.image) }}" 
+                             alt="{{ product.name }}"
+                             onerror="this.src='{{ url_for('static', filename='catalog/placeholder.svg') }}'">
+                        {% if product.discount %}
+                        <span class="discount-badge">{{ product.discount }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <p class="product-brand">{{ product.brand }}</p>
+                        <p class="product-name">{{ product.name }}</p>
+                        <div class="product-price">
+                            <span class="current-price">&#8377;{{ product.price }}</span>
+                            {% if product.original_price > product.price %}
+                            <span class="original-price">&#8377;{{ product.original_price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating">
+                            <i class="bi bi-star-fill text-warning"></i>
+                            <span>{{ product.rating }}</span>
+                            <span class="text-muted">({{ product.reviews }})</span>
+                        </div>
+                    </div>
+                </a>
+                <div class="product-actions">
+                    <a href="{{ url_for('static_tryon') }}" class="btn btn-sm btn-primary w-100">
+                        <i class="bi bi-magic"></i> Try On
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-search display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No products found</h4>
+        <p class="text-muted">Try a different search or category</p>
+        <a href="{{ url_for('home') }}" class="btn btn-primary">View All Products</a>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Features Section -->
+<section class="features-section mt-5">
+    <div class="container">
+        <h3 class="text-center mb-4">How It Works</h3>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-upload"></i>
+                    </div>
+                    <h5>Upload</h5>
+                    <p>Upload your photo or use webcam, and select a garment to try on.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h5>AI Processing</h5>
+                    <p>Our CP-VTON+ neural network warps and fits the garment to your body.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card text-center">
+                    <div class="feature-icon">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h5>Preview</h5>
+                    <p>See realistic results instantly. Try different sizes and styles!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applySortFilter(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', value);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+2026-02-27 22:41:07 - virtual_tryon - INFO - Using model: C:\V-TONS\A_VTON\models\pose_landmarker_lite.task
+2026-02-27 22:41:08 - virtual_tryon - INFO - PoseDetector initialized (complexity: 1)
+2026-02-27 22:41:08 - virtual_tryon - INFO - GarmentOverlay initialized
+2026-02-27 22:41:08 - virtual_tryon - INFO - BodyMeasurements initialized
+2026-02-27 22:41:08 - virtual_tryon - INFO - CPVTONAdapter initialized (device: cpu)
+2026-02-27 22:41:08 - virtual_tryon - INFO - Loading CP-VTON+ neural networks...
+2026-02-27 22:41:08 - virtual_tryon - INFO -   [OK] GMM loaded (19,055,602 params)
+2026-02-27 22:41:08 - virtual_tryon - INFO -   [OK] TOM loaded (21,350,276 params)
+2026-02-27 22:41:08 - virtual_tryon - INFO - CP-VTON+ neural network mode active!
+2026-02-27 22:41:08 - virtual_tryon - INFO - HumanParser initialized (MediaPipe Selfie Segmentation)
+2026-02-27 22:41:08 - virtual_tryon - INFO - HumanParser segmentation ready
+2026-02-27 22:41:08 - virtual_tryon - INFO - HumanParser initialized (MediaPipe Selfie Segmentation)
+2026-02-27 22:41:12 - virtual_tryon - INFO - SizeRecommender initialized

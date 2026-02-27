@@ -1,0 +1,76 @@
+{
+  "garments": [
+    {
+      "id": 1,
+      "name": "White T-Shirt",
+      "type": "tshirt",
+      "image": "data/garments/white_tshirt.png",
+      "description": "Classic white t-shirt",
+      "color": "white",
+      "sizes": {
+        "M": { "shoulder_width": 44, "chest_width": 52, "length": 68, "sleeve_length": 20 }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Black T-Shirt",
+      "type": "tshirt",
+      "image": "data/garments/black_tshirt.png",
+      "description": "Casual black t-shirt",
+      "color": "black",
+      "sizes": {
+        "M": { "shoulder_width": 44, "chest_width": 52, "length": 68, "sleeve_length": 20 }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Black Full Dress",
+      "type": "dress",
+      "image": "data/garments/black_full_dress.png",
+      "description": "Elegant black dress",
+      "color": "black",
+      "sizes": {
+        "M": { "shoulder_width": 40, "chest_width": 48, "length": 120, "sleeve_length": 20 }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Blue Dress",
+      "type": "dress",
+      "image": "data/garments/blue_dress.png",
+      "description": "Blue stylish dress",
+      "color": "blue",
+      "sizes": {
+        "M": { "shoulder_width": 40, "chest_width": 48, "length": 115, "sleeve_length": 20 }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Girl Full Dress",
+      "type": "dress",
+      "image": "data/garments/girl_full_dress.png",
+      "description": "Full length dress",
+      "color": "pink",
+      "sizes": {
+        "M": { "shoulder_width": 38, "chest_width": 45, "length": 110, "sleeve_length": 18 }
+      }
+    },
+    {
+      "id": 6,
+      "name": "White Half Dress",
+      "type": "dress",
+      "image": "data/garments/white_half_dress.png",
+      "description": "Summer white dress",
+      "color": "white",
+      "sizes": {
+        "M": { "shoulder_width": 38, "chest_width": 45, "length": 100, "sleeve_length": 18 }
+      }
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "total_garments": 6,
+    "last_updated": "2026-02-27",
+    "units": "cm"
+  }
+}

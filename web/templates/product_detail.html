@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} - VirtualFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('home') }}">Shop</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('home', category=product.category) }}">{{ product.category }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-4">
+        <!-- Product Image -->
+        <div class="col-md-5">
+            <div class="product-detail-image">
+                <img src="{{ url_for('static', filename=product.image) }}" 
+                     alt="{{ product.name }}" class="img-fluid rounded"
+                     onerror="this.src='{{ url_for('static', filename='catalog/placeholder.svg') }}'">
+                {% if product.discount %}
+                <span class="discount-badge">{{ product.discount }}% OFF</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Product Info -->
+        <div class="col-md-7">
+            <span class="text-muted">{{ product.brand }}</span>
+            <h2 class="mb-2">{{ product.name }}</h2>
+            
+            <div class="d-flex align-items-center mb-3">
+                <span class="badge bg-success me-2">
+                    {{ product.rating }} <i class="bi bi-star-fill"></i>
+                </span>
+                <span class="text-muted">{{ product.reviews }} ratings</span>
+            </div>
+            
+            <hr>
+            
+            <div class="mb-3">
+                <span class="h3 text-success">&#8377;{{ product.price }}</span>
+                {% if product.original_price > product.price %}
+                <span class="text-muted text-decoration-line-through ms-2">&#8377;{{ product.original_price }}</span>
+                <span class="text-danger fw-bold ms-2">{{ product.discount }}% off</span>
+                {% endif %}
+            </div>
+            
+            <p class="text-muted">{{ product.description }}</p>
+            
+            <!-- Sizes -->
+            <div class="mb-3">
+                <h6>Select Size</h6>
+                <div class="d-flex gap-2">
+                    {% for size in product.sizes %}
+                    <button class="btn btn-outline-secondary size-btn" onclick="selectSize(this)">{{ size }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Colors -->
+            {% if product.colors %}
+            <div class="mb-4">
+                <h6>Colors</h6>
+                <div class="d-flex gap-2">
+                    {% for color in product.colors %}
+                    <span class="badge bg-light text-dark border">{{ color }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mb-4">
+                <a href="{{ url_for('static_tryon') }}" class="btn btn-primary btn-lg flex-grow-1">
+                    <i class="bi bi-magic"></i> Virtual Try-On
+                </a>
+                <a href="{{ url_for('webcam_tryon') }}" class="btn btn-outline-primary btn-lg flex-grow-1">
+                    <i class="bi bi-camera-video"></i> Live Try-On
+                </a>
+            </div>
+            
+            <!-- Delivery Info -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-truck text-primary me-2"></i>
+                        <span>Free delivery on orders above &#8377;499</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-arrow-repeat text-primary me-2"></i>
+                        <span>Easy 30-day returns</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-shield-check text-primary me-2"></i>
+                        <span>100% Original Product</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectSize(btn) {
+    document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active', 'btn-primary'));
+    btn.classList.add('active', 'btn-primary');
+    btn.classList.remove('btn-outline-secondary');
+}
+</script>
+{% endblock %}

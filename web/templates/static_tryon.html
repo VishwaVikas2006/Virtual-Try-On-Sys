@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}Photo Try-On - VirtualFit{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h2><i class="bi bi-image"></i> Photo Virtual Try-On</h2>
+        <p class="text-muted">Upload your photo and a garment to see how it looks on you</p>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Upload Section -->
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body p-4">
+                    <form id="staticTryonForm" enctype="multipart/form-data">
+                        <div class="row g-4">
+                            <!-- Person Photo -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-person-standing"></i> Your Photo
+                                </label>
+                                <div class="upload-zone upload-zone-lg" id="personDropZone">
+                                    <input type="file" id="personInput" name="person" 
+                                           accept="image/*" class="d-none" required>
+                                    <div class="upload-placeholder" id="personPlaceholder">
+                                        <i class="bi bi-person-bounding-box display-3"></i>
+                                        <p class="mt-2 mb-0">Upload your photo</p>
+                                        <p class="small text-muted">Standing pose, facing camera</p>
+                                    </div>
+                                    <div class="upload-preview d-none" id="personPreview">
+                                        <img id="personPreviewImg" alt="Person">
+                                        <button type="button" class="btn btn-sm btn-danger remove-btn" 
+                                                onclick="removeFile('person')">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Garment Image -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-handbag"></i> Garment Image
+                                </label>
+                                <div class="upload-zone upload-zone-lg" id="garmentDropZone2">
+                                    <input type="file" id="garmentInput2" name="garment" 
+                                           accept="image/*" class="d-none" required>
+                                    <div class="upload-placeholder" id="garmentPlaceholder2">
+                                        <i class="bi bi-tshirt display-3"></i>
+                                        <p class="mt-2 mb-0">Upload garment</p>
+                                        <p class="small text-muted">T-shirt, shirt, or top</p>
+                                    </div>
+                                    <div class="upload-preview d-none" id="garmentPreview2">
+                                        <img id="garmentPreviewImg2" alt="Garment">
+                                        <button type="button" class="btn btn-sm btn-danger remove-btn" 
+                                                onclick="removeFile('garment')">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5" id="processBtn" disabled>
+                                <i class="bi bi-magic"></i> Apply Virtual Try-On
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Processing Indicator -->
+    <div class="row mt-4 d-none" id="processingSection">
+        <div class="col-lg-8 mx-auto text-center">
+            <div class="card">
+                <div class="card-body py-5">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width:3rem;height:3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5>Processing your try-on...</h5>
+                    <p class="text-muted">Our AI is generating a realistic try-on. This takes 20-40 seconds — please wait.</p>
+                    <div class="progress mt-3" style="height: 6px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Result Section -->
+    <div class="row mt-4 d-none" id="resultSection">
+        <div class="col-lg-10 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-stars"></i> Try-On Result</h5>
+                    <span class="badge bg-success" id="resultMethodBadge"></span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4 text-center">
+                            <p class="fw-semibold mb-2">Original Photo</p>
+                            <img id="resultOriginal" class="img-fluid rounded result-img" alt="Original">
+                        </div>
+                        <div class="col-md-1 text-center">
+                            <i class="bi bi-plus-lg display-4 text-muted"></i>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="fw-semibold mb-2">Garment</p>
+                            <img id="resultGarment" class="img-fluid rounded result-img" alt="Garment">
+                        </div>
+                        <div class="col-md-1 text-center">
+                            <i class="bi bi-arrow-right display-4 text-primary"></i>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <p class="fw-semibold mb-2">Result</p>
+                            <img id="resultFinal" class="img-fluid rounded result-img result-img-main" alt="Result">
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <a id="downloadBtn" class="btn btn-primary me-2" download="virtualfit-result.jpg">
+                            <i class="bi bi-download"></i> Download Result
+                        </a>
+                        <button class="btn btn-outline-primary" onclick="resetForm()">
+                            <i class="bi bi-arrow-repeat"></i> Try Another
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Error Section -->
+    <div class="row mt-4 d-none" id="errorSection">
+        <div class="col-lg-8 mx-auto">
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span id="errorMessage"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let personFile = null;
+let garmentFile = null;
+
+// Setup drop zones
+setupDropZone('personDropZone', 'personInput', 'person');
+setupDropZone('garmentDropZone2', 'garmentInput2', 'garment');
+
+function setupDropZone(zoneId, inputId, type) {
+    const zone = document.getElementById(zoneId);
+    const input = document.getElementById(inputId);
+    
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            input.files = e.dataTransfer.files;
+            previewFile(type, e.dataTransfer.files[0]);
+        }
+    });
+    input.addEventListener('change', () => {
+        if (input.files.length) previewFile(type, input.files[0]);
+    });
+}
+
+function previewFile(type, file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        if (type === 'person') {
+            personFile = file;
+            document.getElementById('personPreviewImg').src = e.target.result;
+            document.getElementById('personPlaceholder').classList.add('d-none');
+            document.getElementById('personPreview').classList.remove('d-none');
+        } else {
+            garmentFile = file;
+            document.getElementById('garmentPreviewImg2').src = e.target.result;
+            document.getElementById('garmentPlaceholder2').classList.add('d-none');
+            document.getElementById('garmentPreview2').classList.remove('d-none');
+        }
+        checkReady();
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeFile(type) {
+    if (type === 'person') {
+        personFile = null;
+        document.getElementById('personInput').value = '';
+        document.getElementById('personPlaceholder').classList.remove('d-none');
+        document.getElementById('personPreview').classList.add('d-none');
+    } else {
+        garmentFile = null;
+        document.getElementById('garmentInput2').value = '';
+        document.getElementById('garmentPlaceholder2').classList.remove('d-none');
+        document.getElementById('garmentPreview2').classList.add('d-none');
+    }
+    checkReady();
+}
+
+function checkReady() {
+    document.getElementById('processBtn').disabled = !(personFile && garmentFile);
+}
+
+// Form submission
+document.getElementById('staticTryonForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData();
+    formData.append('person', personFile);
+    formData.append('garment', garmentFile);
+    
+    // Show processing
+    document.getElementById('processingSection').classList.remove('d-none');
+    document.getElementById('resultSection').classList.add('d-none');
+    document.getElementById('errorSection').classList.add('d-none');
+    document.getElementById('processBtn').disabled = true;
+    
+    fetch('/api/process-static', { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('processingSection').classList.add('d-none');
+            
+            if (data.success) {
+                document.getElementById('resultOriginal').src = data.original_image;
+                document.getElementById('resultGarment').src = data.garment_image;
+                document.getElementById('resultFinal').src = data.result_image;
+                document.getElementById('downloadBtn').href = data.result_image;
+                document.getElementById('resultMethodBadge').textContent = 'Method: ' + data.method;
+                document.getElementById('resultSection').classList.remove('d-none');
+            } else {
+                document.getElementById('errorMessage').textContent = data.error || 'Processing failed.';
+                document.getElementById('errorSection').classList.remove('d-none');
+            }
+            document.getElementById('processBtn').disabled = false;
+        })
+        .catch(err => {
+            document.getElementById('processingSection').classList.add('d-none');
+            document.getElementById('errorMessage').textContent = 'Network error: ' + err;
+            document.getElementById('errorSection').classList.remove('d-none');
+            document.getElementById('processBtn').disabled = false;
+        });
+});
+
+function resetForm() {
+    removeFile('person');
+    removeFile('garment');
+    document.getElementById('resultSection').classList.add('d-none');
+    document.getElementById('errorSection').classList.add('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+{% endblock %}
