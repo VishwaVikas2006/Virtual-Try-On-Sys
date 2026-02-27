@@ -35,14 +35,10 @@ SPACES = [
 
 
 class CloudTryOn:
-    """
-    Calls a HuggingFace Space to perform virtual try-on.
-    Gives production-quality results using diffusion models.
-    """
 
     def __init__(self):
-        self.client: Optional[Client] = None
-        self.space_name: Optional[str] = None
+        self.client = None
+        self.space_name = None
         self._connected = False
 
         if not HAS_GRADIO_CLIENT:
@@ -51,8 +47,7 @@ class CloudTryOn:
 
         self._connect()
 
-    def _connect(self):
-        """Try connecting to each space in order."""
+    def _connect(self):   # ← MUST BE INDENTED INSIDE CLASS
         for space in SPACES:
             try:
                 print(f"[CloudTryOn] Connecting to {space}...")
@@ -66,7 +61,6 @@ class CloudTryOn:
                 continue
 
         print("[CloudTryOn] No HuggingFace Spaces available - will use local fallback")
-
     @property
     def is_available(self) -> bool:
         return self._connected and self.client is not None
@@ -76,7 +70,7 @@ class CloudTryOn:
         person_image_path: str,
         garment_image_path: str,
         garment_description: str = "A garment",
-        denoise_steps: int = 30,
+        denoise_steps: int = 25,
         seed: int = 42,
     ) -> Tuple[Optional[np.ndarray], Dict]:
         """

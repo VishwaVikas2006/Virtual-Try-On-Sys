@@ -14,7 +14,7 @@
                     <p class="text-muted small">
                         Upload a garment image and see it overlaid on you in real-time via webcam.
                     </p>
-                    
+
                     <!-- Garment Upload -->
                     <div class="mb-3">
                         <label class="form-label fw-semibold">Upload Garment</label>
@@ -33,14 +33,14 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Status -->
                     <div class="mb-3">
                         <div class="alert alert-info small mb-0" id="statusMessage">
                             <i class="bi bi-info-circle"></i> Upload a garment to start.
                         </div>
                     </div>
-                    
+
                     <!-- Control Buttons -->
                     <div class="d-grid gap-2">
                         <button class="btn btn-primary" id="startBtn" onclick="startWebcam()" disabled>
@@ -53,7 +53,7 @@
                             <i class="bi bi-stop-fill"></i> Stop Camera
                         </button>
                     </div>
-                    
+
                     <!-- Tips -->
                     <div class="mt-3">
                         <h6 class="small fw-semibold">Tips:</h6>
@@ -67,7 +67,7 @@
                 </div>
             </div>
         </div>
-        
+
         <!-- Webcam Feed -->
         <div class="col-lg-6">
             <div class="card">
@@ -81,13 +81,12 @@
                             <i class="bi bi-camera-video-off display-1 text-muted"></i>
                             <p class="text-muted mt-3">Upload a garment and click Start Camera</p>
                         </div>
-                        <img id="webcamFeed" class="d-none webcam-feed" 
-                             alt="Webcam Feed">
+                        <img id="webcamFeed" class="d-none webcam-feed" alt="Webcam Feed">
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Result Panel -->
         <div class="col-lg-3">
             <div class="card tryon-panel">
@@ -104,8 +103,8 @@
                         <div class="mt-2 text-center">
                             <span class="badge bg-success" id="resultMethod"></span>
                         </div>
-                        <a id="downloadResult" class="btn btn-outline-primary btn-sm w-100 mt-2" 
-                           download="virtualfit-result.jpg">
+                        <a id="downloadResult" class="btn btn-outline-primary btn-sm w-100 mt-2"
+                            download="virtualfit-result.jpg">
                             <i class="bi bi-download"></i> Download
                         </a>
                     </div>
@@ -118,36 +117,38 @@
 
 {% block extra_js %}
 <script>
-let webcamActive = false;
+    let webcamActive = false;
+    let isProcessing = false;
 
-// Drag & Drop / Click setup
-const dropZone = document.getElementById('garmentDropZone');
-const fileInput = document.getElementById('garmentInput');
+    // Drag & Drop / Click setup
+    const dropZone = document.getElementById('garmentDropZone');
+    const fileInput = document.getElementById('garmentInput');
 
-dropZone.addEventListener('click', () => fileInput.click());
-dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
-dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) {
-        fileInput.files = e.dataTransfer.files;
-        uploadGarment(e.dataTransfer.files[0]);
-    }
-});
-fileInput.addEventListener('change', () => {
-    if (fileInput.files.length) uploadGarment(fileInput.files[0]);
-});
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            uploadGarment(e.dataTransfer.files[0]);
+        }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length) uploadGarment(fileInput.files[0]);
+    });
 
-function uploadGarment(file) {
-    const formData = new FormData();
-    formData.append('garment', file);
-    
-    setStatus('Uploading garment...', 'info');
-    
-    fetch('/api/upload-garment-webcam', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(data => {
+    async function uploadGarment(file) {
+        document.getElementById('startBtn').disabled = true;
+        setStatus('Uploading garment...', 'info');
+
+        const formData = new FormData();
+        formData.append('garment', file);
+
+        try {
+            const r = await fetch('/api/upload-garment-webcam', { method: 'POST', body: formData });
+            const data = await r.json();
             if (data.success) {
                 // Show preview
                 const reader = new FileReader();
@@ -157,91 +158,124 @@ function uploadGarment(file) {
                     document.getElementById('garmentPreview').classList.remove('d-none');
                 };
                 reader.readAsDataURL(file);
-                
+
                 setStatus('Garment uploaded! Start the camera.', 'success');
                 document.getElementById('startBtn').disabled = false;
             } else {
                 setStatus(data.error || 'Upload failed.', 'danger');
             }
-        })
-        .catch(err => setStatus('Upload error: ' + err, 'danger'));
-}
+        } catch (err) {
+            setStatus('Upload error: ' + err, 'danger');
+        }
+    }
 
-function removeGarment() {
-    document.getElementById('garmentPlaceholder').classList.remove('d-none');
-    document.getElementById('garmentPreview').classList.add('d-none');
-    document.getElementById('startBtn').disabled = true;
-    fileInput.value = '';
-    setStatus('Upload a garment to start.', 'info');
-    if (webcamActive) stopWebcam();
-}
+    function removeGarment() {
+        document.getElementById('garmentPlaceholder').classList.remove('d-none');
+        document.getElementById('garmentPreview').classList.add('d-none');
+        document.getElementById('startBtn').disabled = true;
+        fileInput.value = '';
+        setStatus('Upload a garment to start.', 'info');
+        if (webcamActive) stopWebcam();
+    }
 
-function startWebcam() {
-    const feed = document.getElementById('webcamFeed');
-    const placeholder = document.getElementById('webcamPlaceholder');
-    
-    feed.src = '/api/video-feed?' + new Date().getTime();
-    feed.classList.remove('d-none');
-    placeholder.classList.add('d-none');
-    
-    webcamActive = true;
-    document.getElementById('cameraStatus').textContent = 'Active';
-    document.getElementById('cameraStatus').className = 'badge bg-success';
-    document.getElementById('startBtn').disabled = true;
-    document.getElementById('stopBtn').disabled = false;
-    document.getElementById('captureBtn').disabled = false;
-    
-    setStatus('Camera active. Garment overlay is running!', 'success');
-}
+    function startWebcam() {
+        const feed = document.getElementById('webcamFeed');
+        const placeholder = document.getElementById('webcamPlaceholder');
 
-function stopWebcam() {
-    const feed = document.getElementById('webcamFeed');
-    const placeholder = document.getElementById('webcamPlaceholder');
-    
-    feed.src = '';
-    feed.classList.add('d-none');
-    placeholder.classList.remove('d-none');
-    
-    webcamActive = false;
-    document.getElementById('cameraStatus').textContent = 'Inactive';
-    document.getElementById('cameraStatus').className = 'badge bg-secondary';
-    document.getElementById('startBtn').disabled = false;
-    document.getElementById('stopBtn').disabled = true;
-    document.getElementById('captureBtn').disabled = true;
-    
-    setStatus('Camera stopped.', 'info');
-}
+        feed.src = '/api/video-feed?' + new Date().getTime();
+        feed.classList.remove('d-none');
+        placeholder.classList.add('d-none');
 
-function captureFrame() {
-    setStatus('Processing with AI... (this may take a few seconds)', 'warning');
-    document.getElementById('captureBtn').disabled = true;
-    
-    fetch('/api/capture-frame', { method: 'POST' })
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                document.getElementById('resultPlaceholder').classList.add('d-none');
-                document.getElementById('resultContainer').classList.remove('d-none');
-                document.getElementById('resultImage').src = data.result_image;
-                document.getElementById('resultMethod').textContent = 'Method: ' + data.method;
-                document.getElementById('downloadResult').href = data.result_image;
-                setStatus('AI processing complete!', 'success');
-            } else {
-                setStatus(data.error || 'Processing failed.', 'danger');
-            }
-            document.getElementById('captureBtn').disabled = false;
-        })
-        .catch(err => {
-            setStatus('Error: ' + err, 'danger');
-            document.getElementById('captureBtn').disabled = false;
-        });
-}
+        webcamActive = true;
+        document.getElementById('cameraStatus').textContent = 'Active';
+        document.getElementById('cameraStatus').className = 'badge bg-success';
+        document.getElementById('startBtn').disabled = true;
+        document.getElementById('stopBtn').disabled = false;
+        document.getElementById('captureBtn').disabled = false;
 
-function setStatus(msg, type) {
-    const el = document.getElementById('statusMessage');
-    const icons = { info: 'info-circle', success: 'check-circle', danger: 'exclamation-triangle', warning: 'hourglass-split' };
-    el.className = 'alert alert-' + type + ' small mb-0';
-    el.innerHTML = '<i class="bi bi-' + (icons[type] || 'info-circle') + '"></i> ' + msg;
-}
+        setStatus('Camera active. Garment overlay is running!', 'success');
+    }
+
+    function stopWebcam() {
+        const feed = document.getElementById('webcamFeed');
+        const placeholder = document.getElementById('webcamPlaceholder');
+
+        feed.src = '';
+        feed.classList.add('d-none');
+        placeholder.classList.remove('d-none');
+
+        webcamActive = false;
+        document.getElementById('cameraStatus').textContent = 'Inactive';
+        document.getElementById('cameraStatus').className = 'badge bg-secondary';
+        document.getElementById('startBtn').disabled = false;
+        document.getElementById('stopBtn').disabled = true;
+        document.getElementById('captureBtn').disabled = true;
+
+        setStatus('Camera stopped.', 'info');
+    }
+
+    function captureFrame() {
+        console.log('[VirtualFit] Capture triggered');
+        if (isProcessing) return;
+        isProcessing = true;
+
+        // Clear previous result
+        document.getElementById('resultPlaceholder').classList.remove('d-none');
+        document.getElementById('resultContainer').classList.add('d-none');
+        document.getElementById('resultImage').src = '';
+
+        setStatus('Processing with AI... (this may take a few seconds)', 'warning');
+        document.getElementById('captureBtn').disabled = true;
+
+        fetch('/api/capture-frame', { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('resultPlaceholder').classList.add('d-none');
+                    document.getElementById('resultContainer').classList.remove('d-none');
+                    document.getElementById('resultImage').src = data.result_image;
+                    document.getElementById('resultMethod').textContent = 'Method: ' + data.method;
+                    document.getElementById('downloadResult').href = data.result_image;
+                    setStatus('AI processing complete!', 'success');
+                } else {
+                    setStatus(data.error || 'Processing failed.', 'danger');
+                }
+                document.getElementById('captureBtn').disabled = false;
+                isProcessing = false;
+            })
+            .catch(err => {
+                setStatus('Error: ' + err, 'danger');
+                document.getElementById('captureBtn').disabled = false;
+                isProcessing = false;
+            });
+    }
+
+    function setStatus(msg, type) {
+        const el = document.getElementById('statusMessage');
+        const icons = { info: 'info-circle', success: 'check-circle', danger: 'exclamation-triangle', warning: 'hourglass-split' };
+        el.className = 'alert alert-' + type + ' small mb-0';
+        el.innerHTML = '<i class="bi bi-' + (icons[type] || 'info-circle') + '"></i> ' + msg;
+    }
+
+    // AUTO LOAD GARMENT FOR LIVE TRYON
+    window.addEventListener("DOMContentLoaded", async function () {
+        const params = new URLSearchParams(window.location.search);
+        const garmentPath = params.get("garment");
+
+        if (!garmentPath) return;
+
+        try {
+            document.getElementById('startBtn').disabled = true;
+            const response = await fetch("/static/" + garmentPath);
+            const blob = await response.blob();
+            const file = new File([blob], garmentPath.split('/').pop(), { type: blob.type });
+
+            await uploadGarment(file);
+        } catch (err) {
+            console.error("Live auto garment load failed:", err);
+        }
+    });
+
+
 </script>
 {% endblock %}

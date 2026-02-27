@@ -226,6 +226,7 @@ _webcam_state = {
     'garment': None,
     'overlay_enabled': True,
     'lock': Lock(),
+    'last_frame': None,
 }
 
 # ---------------------------------------------------------------------------
@@ -693,6 +694,8 @@ def product_detail(product_id):
 @app.route('/webcam-tryon')
 @login_required
 def webcam_tryon():
+    session.pop('webcam_garment_path', None)
+    _webcam_state['last_frame'] = None
     return render_template('webcam_tryon.html')
 
 
@@ -759,6 +762,7 @@ def generate_frames(garment_path=None):
                 cv2.putText(frame, f"Garment: {garment.name}", (10, 60),
                            cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 1)
             
+            _webcam_state['last_frame'] = frame.copy()
             _, buffer = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
             yield (b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' +
                    buffer.tobytes() + b'\r\n')
@@ -805,17 +809,11 @@ def capture_frame():
     """Capture current webcam frame and process with CP-VTON+."""
     ml = get_ml_components()
     
-    cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        return jsonify({'error': 'Camera not available'}), 500
+    frame = _webcam_state.get('last_frame')
+    if frame is None:
+        return jsonify({'error': 'No webcam frame available. Is the camera running?'}), 400
     
-    ret, frame = cap.read()
-    cap.release()
-    
-    if not ret:
-        return jsonify({'error': 'Failed to capture frame'}), 500
-    
-    frame = cv2.flip(frame, 1)
+    frame = frame.copy()
     
     garment_path = session.get('webcam_garment_path')
     if not garment_path or not os.path.exists(garment_path):

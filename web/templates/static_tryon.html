@@ -7,7 +7,7 @@
         <h2><i class="bi bi-image"></i> Photo Virtual Try-On</h2>
         <p class="text-muted">Upload your photo and a garment to see how it looks on you</p>
     </div>
-    
+
     <div class="row g-4">
         <!-- Upload Section -->
         <div class="col-lg-8 mx-auto">
@@ -21,8 +21,7 @@
                                     <i class="bi bi-person-standing"></i> Your Photo
                                 </label>
                                 <div class="upload-zone upload-zone-lg" id="personDropZone">
-                                    <input type="file" id="personInput" name="person" 
-                                           accept="image/*" class="d-none" required>
+                                    <input type="file" id="personInput" name="person" accept="image/*" class="d-none">
                                     <div class="upload-placeholder" id="personPlaceholder">
                                         <i class="bi bi-person-bounding-box display-3"></i>
                                         <p class="mt-2 mb-0">Upload your photo</p>
@@ -30,22 +29,22 @@
                                     </div>
                                     <div class="upload-preview d-none" id="personPreview">
                                         <img id="personPreviewImg" alt="Person">
-                                        <button type="button" class="btn btn-sm btn-danger remove-btn" 
-                                                onclick="removeFile('person')">
+                                        <button type="button" class="btn btn-sm btn-danger remove-btn"
+                                            onclick="removeFile('person')">
                                             <i class="bi bi-x"></i>
                                         </button>
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <!-- Garment Image -->
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">
                                     <i class="bi bi-handbag"></i> Garment Image
                                 </label>
                                 <div class="upload-zone upload-zone-lg" id="garmentDropZone2">
-                                    <input type="file" id="garmentInput2" name="garment" 
-                                           accept="image/*" class="d-none" required>
+                                    <input type="file" id="garmentInput2" name="garment" accept="image/*"
+                                        class="d-none">
                                     <div class="upload-placeholder" id="garmentPlaceholder2">
                                         <i class="bi bi-tshirt display-3"></i>
                                         <p class="mt-2 mb-0">Upload garment</p>
@@ -53,15 +52,15 @@
                                     </div>
                                     <div class="upload-preview d-none" id="garmentPreview2">
                                         <img id="garmentPreviewImg2" alt="Garment">
-                                        <button type="button" class="btn btn-sm btn-danger remove-btn" 
-                                                onclick="removeFile('garment')">
+                                        <button type="button" class="btn btn-sm btn-danger remove-btn"
+                                            onclick="removeFile('garment')">
                                             <i class="bi bi-x"></i>
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="text-center mt-4">
                             <button type="submit" class="btn btn-primary btn-lg px-5" id="processBtn" disabled>
                                 <i class="bi bi-magic"></i> Apply Virtual Try-On
@@ -72,7 +71,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Processing Indicator -->
     <div class="row mt-4 d-none" id="processingSection">
         <div class="col-lg-8 mx-auto text-center">
@@ -82,7 +81,8 @@
                         <span class="visually-hidden">Loading...</span>
                     </div>
                     <h5>Processing your try-on...</h5>
-                    <p class="text-muted">Our AI is generating a realistic try-on. This takes 20-40 seconds — please wait.</p>
+                    <p class="text-muted">Our AI is generating a realistic try-on. This takes 20-40 seconds — please
+                        wait.</p>
                     <div class="progress mt-3" style="height: 6px;">
                         <div class="progress-bar progress-bar-striped progress-bar-animated w-100"></div>
                     </div>
@@ -90,7 +90,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Result Section -->
     <div class="row mt-4 d-none" id="resultSection">
         <div class="col-lg-10 mx-auto">
@@ -132,7 +132,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Error Section -->
     <div class="row mt-4 d-none" id="errorSection">
         <div class="col-lg-8 mx-auto">
@@ -147,117 +147,162 @@
 
 {% block extra_js %}
 <script>
-let personFile = null;
-let garmentFile = null;
+    let personFile = null;
+    let garmentFile = null;
+    let isProcessing = false;
 
-// Setup drop zones
-setupDropZone('personDropZone', 'personInput', 'person');
-setupDropZone('garmentDropZone2', 'garmentInput2', 'garment');
+    // Setup drop zones
+    setupDropZone('personDropZone', 'personInput', 'person');
+    setupDropZone('garmentDropZone2', 'garmentInput2', 'garment');
 
-function setupDropZone(zoneId, inputId, type) {
-    const zone = document.getElementById(zoneId);
-    const input = document.getElementById(inputId);
-    
-    zone.addEventListener('click', () => input.click());
-    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
-    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
-    zone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        zone.classList.remove('dragover');
-        if (e.dataTransfer.files.length) {
-            input.files = e.dataTransfer.files;
-            previewFile(type, e.dataTransfer.files[0]);
-        }
-    });
-    input.addEventListener('change', () => {
-        if (input.files.length) previewFile(type, input.files[0]);
-    });
-}
+    function setupDropZone(zoneId, inputId, type) {
+        const zone = document.getElementById(zoneId);
+        const input = document.getElementById(inputId);
 
-function previewFile(type, file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
+        zone.addEventListener('click', () => input.click());
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+        zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                input.files = e.dataTransfer.files;
+                previewFile(type, e.dataTransfer.files[0]);
+            }
+        });
+        input.addEventListener('change', () => {
+            if (input.files.length) previewFile(type, input.files[0]);
+        });
+    }
+
+    function previewFile(type, file) {
+        // Set the file variable immediately (before async FileReader)
         if (type === 'person') {
             personFile = file;
-            document.getElementById('personPreviewImg').src = e.target.result;
-            document.getElementById('personPlaceholder').classList.add('d-none');
-            document.getElementById('personPreview').classList.remove('d-none');
         } else {
             garmentFile = file;
-            document.getElementById('garmentPreviewImg2').src = e.target.result;
-            document.getElementById('garmentPlaceholder2').classList.add('d-none');
-            document.getElementById('garmentPreview2').classList.remove('d-none');
         }
         checkReady();
-    };
-    reader.readAsDataURL(file);
-}
 
-function removeFile(type) {
-    if (type === 'person') {
-        personFile = null;
-        document.getElementById('personInput').value = '';
-        document.getElementById('personPlaceholder').classList.remove('d-none');
-        document.getElementById('personPreview').classList.add('d-none');
-    } else {
-        garmentFile = null;
-        document.getElementById('garmentInput2').value = '';
-        document.getElementById('garmentPlaceholder2').classList.remove('d-none');
-        document.getElementById('garmentPreview2').classList.add('d-none');
-    }
-    checkReady();
-}
-
-function checkReady() {
-    document.getElementById('processBtn').disabled = !(personFile && garmentFile);
-}
-
-// Form submission
-document.getElementById('staticTryonForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData();
-    formData.append('person', personFile);
-    formData.append('garment', garmentFile);
-    
-    // Show processing
-    document.getElementById('processingSection').classList.remove('d-none');
-    document.getElementById('resultSection').classList.add('d-none');
-    document.getElementById('errorSection').classList.add('d-none');
-    document.getElementById('processBtn').disabled = true;
-    
-    fetch('/api/process-static', { method: 'POST', body: formData })
-        .then(r => r.json())
-        .then(data => {
-            document.getElementById('processingSection').classList.add('d-none');
-            
-            if (data.success) {
-                document.getElementById('resultOriginal').src = data.original_image;
-                document.getElementById('resultGarment').src = data.garment_image;
-                document.getElementById('resultFinal').src = data.result_image;
-                document.getElementById('downloadBtn').href = data.result_image;
-                document.getElementById('resultMethodBadge').textContent = 'Method: ' + data.method;
-                document.getElementById('resultSection').classList.remove('d-none');
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            if (type === 'person') {
+                document.getElementById('personPreviewImg').src = e.target.result;
+                document.getElementById('personPlaceholder').classList.add('d-none');
+                document.getElementById('personPreview').classList.remove('d-none');
             } else {
-                document.getElementById('errorMessage').textContent = data.error || 'Processing failed.';
-                document.getElementById('errorSection').classList.remove('d-none');
+                document.getElementById('garmentPreviewImg2').src = e.target.result;
+                document.getElementById('garmentPlaceholder2').classList.add('d-none');
+                document.getElementById('garmentPreview2').classList.remove('d-none');
             }
-            document.getElementById('processBtn').disabled = false;
-        })
-        .catch(err => {
-            document.getElementById('processingSection').classList.add('d-none');
-            document.getElementById('errorMessage').textContent = 'Network error: ' + err;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeFile(type) {
+        if (type === 'person') {
+            personFile = null;
+            document.getElementById('personInput').value = '';
+            document.getElementById('personPlaceholder').classList.remove('d-none');
+            document.getElementById('personPreview').classList.add('d-none');
+        } else {
+            garmentFile = null;
+            document.getElementById('garmentInput2').value = '';
+            document.getElementById('garmentPlaceholder2').classList.remove('d-none');
+            document.getElementById('garmentPreview2').classList.add('d-none');
+        }
+        checkReady();
+    }
+
+    function checkReady() {
+        document.getElementById('processBtn').disabled = !(personFile && garmentFile);
+    }
+
+    // Form submission
+    document.getElementById('staticTryonForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        console.log('[VirtualFit] Submit triggered');
+        if (isProcessing) return;
+        isProcessing = true;
+
+        // Clear old results
+        document.getElementById('resultSection').classList.add('d-none');
+        document.getElementById('errorSection').classList.add('d-none');
+        document.getElementById('resultOriginal').src = '';
+        document.getElementById('resultGarment').src = '';
+        document.getElementById('resultFinal').src = '';
+
+        // Debug: verify files are set
+        console.log('[VirtualFit] personFile:', personFile, 'garmentFile:', garmentFile);
+        if (!personFile || !garmentFile) {
+            document.getElementById('errorMessage').textContent = 'Please upload both a photo and a garment.';
             document.getElementById('errorSection').classList.remove('d-none');
             document.getElementById('processBtn').disabled = false;
-        });
-});
+            isProcessing = false;
+            return;
+        }
 
-function resetForm() {
-    removeFile('person');
-    removeFile('garment');
-    document.getElementById('resultSection').classList.add('d-none');
-    document.getElementById('errorSection').classList.add('d-none');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+        const formData = new FormData();
+        formData.append('person', personFile);
+        formData.append('garment', garmentFile);
+
+        // Show processing
+        document.getElementById('processingSection').classList.remove('d-none');
+        document.getElementById('processBtn').disabled = true;
+
+        fetch('/api/process-static', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('processingSection').classList.add('d-none');
+
+                if (data.success) {
+                    document.getElementById('resultOriginal').src = data.original_image;
+                    document.getElementById('resultGarment').src = data.garment_image;
+                    document.getElementById('resultFinal').src = data.result_image;
+                    document.getElementById('downloadBtn').href = data.result_image;
+                    document.getElementById('resultMethodBadge').textContent = 'Method: ' + data.method;
+                    document.getElementById('resultSection').classList.remove('d-none');
+                } else {
+                    document.getElementById('errorMessage').textContent = data.error || 'Processing failed.';
+                    document.getElementById('errorSection').classList.remove('d-none');
+                }
+                document.getElementById('processBtn').disabled = false;
+                isProcessing = false;
+            })
+            .catch(err => {
+                document.getElementById('processingSection').classList.add('d-none');
+                document.getElementById('errorMessage').textContent = 'Network error: ' + err;
+                document.getElementById('errorSection').classList.remove('d-none');
+                document.getElementById('processBtn').disabled = false;
+                isProcessing = false;
+            });
+    });
+
+    function resetForm() {
+        removeFile('person');
+        removeFile('garment');
+        document.getElementById('resultSection').classList.add('d-none');
+        document.getElementById('errorSection').classList.add('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // AUTO LOAD GARMENT FROM PRODUCT
+    window.addEventListener("DOMContentLoaded", async function () {
+        const params = new URLSearchParams(window.location.search);
+        const garmentPath = params.get("garment");
+
+        if (!garmentPath) return;
+
+        try {
+            const response = await fetch("/static/" + garmentPath);
+            const blob = await response.blob();
+            const file = new File([blob], garmentPath.split('/').pop(), { type: blob.type });
+
+            // Use the shared previewFile function
+            previewFile('garment', file);
+        } catch (err) {
+            console.error("Auto garment load failed:", err);
+        }
+    });
 </script>
 {% endblock %}
