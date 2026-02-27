@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+uploads/
+logs/
+models/
+results/
+*.log
